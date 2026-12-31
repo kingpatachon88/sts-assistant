@@ -1,0 +1,44 @@
+name: Compiler Voitures STS - Hiver 2027
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Recuperer le projet
+        uses: actions/checkout@v4
+      - name: Verifier et preparer les fiches
+        shell: bash
+        run: |
+          (cd data && cat fiches-hiver2027.zip.part-* > fiches-hiver2027.zip && sha256sum -c fiches-hiver2027.sha256)
+          mkdir -p app/src/main/assets/cars
+          unzip -q data/fiches-hiver2027.zip -d app/src/main/assets/cars
+          test "$(find app/src/main/assets/cars -type f -name '*.pdf' | wc -l)" -eq 238
+          node tests/test-enhance.cjs
+      - name: Configurer Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Configurer Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Installer plateforme Android
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Compiler le prototype
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Nommer APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk Voitures_STS_Hiver2027_TEST.apk
+      - name: Conserver APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Voitures-STS-Hiver2027-TEST
+          path: Voitures_STS_Hiver2027_TEST.apk
+          if-no-files-found: error
+          retention-days: 7
