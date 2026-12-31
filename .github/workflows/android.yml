@@ -41,14 +41,7 @@ jobs:
         shell: bash
         run: |
           "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/35.0.0/apksigner" verify --verbose Voitures_STS_Hiver2027_TEST.apk
-          test "$(unzip -Z1 Voitures_STS_Hiver2027_TEST.apk | grep -Ec '^assets/cars/[0-9]+\.pdf
-        uses: actions/upload-artifact@v4
-        with:
-          name: Voitures-STS-Hiver2027-TEST
-          path: Voitures_STS_Hiver2027_TEST.apk
-          if-no-files-found: error
-          retention-days: 7
-)" -eq 238
+          test "$(unzip -Z1 Voitures_STS_Hiver2027_TEST.apk | grep -Ec '^assets/cars/[0-9]+[.]pdf$')" -eq 238
       - name: Conserver APK
         uses: actions/upload-artifact@v4
         with:
